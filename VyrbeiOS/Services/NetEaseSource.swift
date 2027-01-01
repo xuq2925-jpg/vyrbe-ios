@@ -72,12 +72,16 @@ struct NetEaseSource: MusicSource {
     func playlistSongs(_ playlist: Playlist) async throws -> [Song] {
         guard let url = URL(string: "\(base)/api/v6/playlist/detail?id=\(playlist.sourcePlaylistID)&n=1000") else { return [] }
         let json = try await NetworkClient.json(url)
-        let detail = json["result"] as? [String: Any] ?? json
+        // v6 接口结构：{"playlist": {"tracks": [...]}}，曲目字段为 ar/al/dt
+        let detail = json["playlist"] as? [String: Any]
+            ?? json["result"] as? [String: Any]
+            ?? json
         guard let tracks = detail["tracks"] as? [[String: Any]] else { return [] }
         return tracks.compactMap { item in
             guard let sid = item["id"] else { return nil }
-            let artists = item["artists"] as? [[String: Any]]
-            let album = item["album"] as? [String: Any]
+            let artists = (item["ar"] as? [[String: Any]]) ?? (item["artists"] as? [[String: Any]])
+            let album = (item["al"] as? [String: Any]) ?? (item["album"] as? [String: Any])
+            let durationMs = (item["dt"] as? Double) ?? (item["duration"] as? Double) ?? 0
             return Song(
                 id: "netease_\(sid)",
                 title: item["name"] as? String ?? "未知歌曲",
@@ -86,7 +90,7 @@ struct NetEaseSource: MusicSource {
                 coverURL: album?["picUrl"] as? String,
                 source: .netease,
                 sourceSongID: "\(sid)",
-                duration: (item["duration"] as? Double ?? 0) / 1000
+                duration: durationMs / 1000
             )
         }
     }
