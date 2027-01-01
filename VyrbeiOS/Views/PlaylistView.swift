@@ -49,6 +49,16 @@ struct PlaylistDetailView: View {
     var body: some View {
         List {
             if loading { HStack { Spacer(); ProgressView(); Spacer() } }
+            if !loading && songs.isEmpty {
+                VStack(spacing: 10) {
+                    Image(systemName: "music.note.list").font(.system(size: 40)).foregroundStyle(.secondary)
+                    Text("这个歌单暂时加载不到歌曲").foregroundStyle(.secondary)
+                    Text("可能是音源接口失效或歌单已下架，换个歌单试试")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity).padding(.vertical, 40)
+                .listRowSeparator(.hidden)
+            }
             ForEach(songs) { song in
                 SongRow(song: song) { player.play(song, from: songs) }
             }
