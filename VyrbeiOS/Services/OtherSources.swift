@@ -54,8 +54,16 @@ struct QQSource: MusicSource {
         }
     }
 
+    func playlistSongs(_ playlist: Playlist) async throws -> [Song] {
+        try await cdSongs(disstid: playlist.sourcePlaylistID)
+    }
+
     func rankingSongs(_ ranking: Ranking) async throws -> [Song] {
-        let q = NetworkClient.query(["disstid": ranking.sourceRankID, "format": "json", "inCharset": "utf-8", "outCharset": "utf-8"])
+        try await cdSongs(disstid: ranking.sourceRankID)
+    }
+
+    private func cdSongs(disstid: String) async throws -> [Song] {
+        let q = NetworkClient.query(["disstid": disstid, "format": "json", "inCharset": "utf-8", "outCharset": "utf-8"])
         guard let url = URL(string: "https://c.y.qq.com/qzone/fcg-bin/fcg_ucc_getcdinfo_byids_cp.fcg?\(q)") else { return [] }
         let json = try await NetworkClient.json(url)
         guard let list = json["songlist"] as? [[String: Any]] else { return [] }
