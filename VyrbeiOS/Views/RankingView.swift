@@ -45,6 +45,16 @@ struct RankingDetailView: View {
     var body: some View {
         List {
             if loading { HStack { Spacer(); ProgressView(); Spacer() } }
+            if !loading && songs.isEmpty {
+                VStack(spacing: 10) {
+                    Image(systemName: "chart.bar").font(.system(size: 40)).foregroundStyle(.secondary)
+                    Text("这个榜单暂时加载不到歌曲").foregroundStyle(.secondary)
+                    Text("该音源的榜单歌曲接口可能未实现或已失效，换个榜单试试")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity).padding(.vertical, 40)
+                .listRowSeparator(.hidden)
+            }
             ForEach(Array(songs.enumerated()), id: \.element.id) { idx, song in
                 HStack {
                     Text("\(idx + 1)").frame(width: 24).foregroundStyle(.secondary)
