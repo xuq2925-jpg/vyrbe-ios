@@ -28,7 +28,9 @@ struct DiscoverView: View {
                 VStack(alignment: .leading, spacing: 26) {
                     // 快捷入口
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 4), spacing: 14) {
-                        QuickTile(icon: "magnifyingglass", title: "搜索", color: settings.theme.primary) { showSearch = true }
+                        Button { showSearch = true } label: {
+                            QuickTile(icon: "magnifyingglass", title: "搜索", color: settings.theme.primary)
+                        }
                         NavigationLink(value: "rank") {
                             QuickTile(icon: "chart.bar.fill", title: "排行榜", color: .orange, needsLink: false)
                         }
@@ -98,9 +100,10 @@ struct DiscoverView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Label("播放源", systemImage: "slider.horizontal.3")
-                        .font(.caption).foregroundStyle(settings.theme.primary)
-                        .onTapGesture { }
+                    NavigationLink(value: "sources") {
+                        Label("播放源", systemImage: "slider.horizontal.3")
+                            .font(.caption).foregroundStyle(settings.theme.primary)
+                    }
                 }
             }
             .navigationDestination(for: String.self) { value in
@@ -137,7 +140,7 @@ private struct QuickTile: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, 10)
         .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14))
-        .onTapGesture { action?() }
+        .contentShape(RoundedRectangle(cornerRadius: 14))
     }
 }
 
